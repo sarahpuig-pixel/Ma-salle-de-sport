@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17231f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ma salle">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Ma salle de sport</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f1;--card:#fff;--ink:#17231f;--muted:#758078;--line:#e4e8e3;--accent:#245b48;--soft:#e9f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 18px 15px;background:#17231f;color:#fff;border-radius:0 0 22px 22px}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:23px;margin:0;font-weight:750;letter-spacing:-.5px}header p{font-size:13px;color:#c5d2ca;margin:6px 0 0}
+main{max-width:760px;margin:auto;padding:16px 15px 40px}
+button,input,select{font:inherit}button{cursor:pointer}
+.searchrow{display:flex;gap:9px;margin:16px 0 13px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);min-width:0}
+.btn{border:0;border-radius:11px;padding:12px 15px;background:var(--accent);color:white;font-weight:650;white-space:nowrap}
+.btn.secondary{background:var(--soft);color:var(--accent)}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.filters{display:flex;gap:7px;overflow:auto;padding:2px 0 12px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--muted);padding:8px 12px;border-radius:30px;font-size:12px}.chip.active{background:var(--soft);border-color:#9bb7a6;color:var(--accent);font-weight:700}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:9px 1px 12px}.sectionhead strong{font-size:15px}.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:var(--ink);min-width:0}
+.tile img,.placeholder{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#e9ede9}
+.placeholder{display:grid;place-items:center;font-size:30px}
+.tiletext{padding:9px}.tiletext b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiletext small{font-size:11px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:15px}
+.hidden{display:none!important}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.cardhead h2{font-size:18px;margin:0}
+.heroimg{width:100%;max-height:230px;object-fit:cover;border-radius:12px;margin:8px 0}
+.weights{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}.weightbox{background:#f4f6f3;padding:11px;border-radius:12px}.weightbox label{font-size:12px;color:var(--muted);display:block;margin-bottom:7px}.weightbox input{font-size:20px;font-weight:700;padding:9px}
+.history{display:grid;gap:8px;margin-top:10px}.historyrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+label.field{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
+.preview{max-height:150px;width:100%;object-fit:cover;border-radius:10px;margin-top:9px}
+.empty{grid-column:1/-1;text-align:center;padding:30px 12px;background:#fff;border:1px dashed #cdd7cf;border-radius:14px}.empty b{display:block;margin:7px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions>*{flex:1}
+.notice{font-size:11px;color:var(--muted);text-align:center;padding:20px 10px 0;line-height:1.5}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17231f;color:white;padding:11px 16px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}#toast.show{opacity:1}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>Ma salle de sport 💪</h1><p>Votre bibliothèque d'exercices</p></div><div style="font-size:25px">🏋️</div></div></header>
+<main>
+<div class="searchrow"><input id="search" placeholder="⌕ Rechercher une machine…" aria-label="Rechercher"><button class="btn" id="addBtn">+ Ajouter</button></div>
+<div class="filters" id="filters"></div>
+<div class="sectionhead"><strong>Mes exercices</strong><span class="muted" id="count">0 exercice</span></div>
+<div class="grid" id="gallery"></div>
+
+<section class="card hidden" id="detail">
+ <div class="cardhead"><h2 id="detailTitle"></h2><button class="btn ghost" id="closeDetail" aria-label="Fermer">✕</button></div>
+ <img class="heroimg hidden" id="detailPhoto" alt="">
+ <div class="muted" id="detailCat"></div>
+ <div class="weights">
+  <div class="weightbox"><label for="weight1">Sarah · kg</label><input id="weight1" type="number" min="0" step="0.5" placeholder="—"></div>
+  <div class="weightbox"><label for="weight2">Ton copain · kg</label><input id="weight2" type="number" min="0" step="0.5" placeholder="—"></div>
+ </div>
+ <button class="btn" style="width:100%" id="saveWeight">Enregistrer les poids</button>
+ <div style="font-weight:700;font-size:14px;margin-top:18px">Historique des performances</div><div class="history" id="history"></div>
+ <div class="actions"><button class="btn secondary" id="editBtn">Modifier</button><button class="btn ghost" id="deleteBtn">Supprimer</button></div>
+</section>
+
+<section class="card hidden" id="editor">
+ <div class="cardhead"><h2 id="editorTitle">Nouvel exercice</h2><button class="btn ghost" id="cancel">✕</button></div>
+ <label class="field" for="photo">Photo de la machine</label><input id="photo" type="file" accept="image/*" capture="environment">
+ <img id="preview" class="preview hidden" alt="Aperçu de la photo">
+ <label class="field" for="name">Nom de l'exercice</label><input id="name" placeholder="Ex. Presse à cuisses">
+ <label class="field" for="category">Zone du corps</label><select id="category"></select>
+ <label class="field" for="muscles">Muscles travaillés (facultatif)</label><input id="muscles" placeholder="Ex. Quadriceps, fessiers…">
+ <div class="actions"><button class="btn" id="saveExercise">Enregistrer l'exercice</button></div>
+</section>
+<div class="notice">Les données restent sur cet appareil. Pense à exporter régulièrement une sauvegarde depuis le menu de l'application.</div>
+</main><div id="toast"></div>
+<script>
+const CATS=['Tous','Jambes','Fessiers','Dos','Pectoraux','Épaules','Bras','Abdos','Cardio'];
+const DB='ma-salle-sport-v1';let items=[],category='Tous',selected=null,editId=null,newPhoto='';
+const $=id=>document.getElementById(id);
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function persist(){try{localStorage.setItem(DB,JSON.stringify(items))}catch(e){toast('Stockage saturé : exporte tes données ou réduis les photos.')}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const q=$('search').value.toLowerCase();const shown=items.filter(x=>(category==='Tous'||x.category===category)&&x.name.toLowerCase().includes(q));
+ $('count').textContent=items.length+' exercice'+(items.length>1?'s':'');
+ $('gallery').innerHTML=shown.length?shown.map(x=>`<button class="tile" data-open="${x.id}">${x.photo?`<img src="${x.photo}" alt="">`:'<div class="placeholder">🏋️</div>'}<div class="tiletext"><b>${esc(x.name)}</b><small>${esc(x.category)}</small></div></button>`).join(''):`<div class="empty"><div style="font-size:30px">📸</div><b>${items.length?'Aucun résultat':'Ta bibliothèque est vide'}</b><span class="muted">${items.length?'Essaie une autre recherche ou catégorie.':'Ajoute ta première machine avec une photo.'}</span></div>`;
+}
+function closePanels(){$('editor').classList.add('hidden');$('detail').classList.add('hidden')}
+function showDetail(id){
+ selected=items.find(x=>x.id===id);if(!selected)return;$('editor').classList.add('hidden');$('detail').classList.remove('hidden');
+ $('detailTitle').textContent=selected.name;$('detailCat').textContent=selected.category+(selected.muscles?' · '+selected.muscles:'');
+ $('detailPhoto').classList.toggle('hidden',!selected.photo);if(selected.photo)$('detailPhoto').src=selected.photo;
+ $('weight1').value='';$('weight2').value='';
+ const h=(selected.history||[]).slice().reverse();
+ $('history').innerHTML=h.length?h.map(v=>`<div class="historyrow"><span>${esc(v.date)}</span><span>Sarah : <b>${esc(v.a||'–')} kg</b></span><span>Copain : <b>${esc(v.b||'–')} kg</b></span></div>`).join(''):'<span class="muted">Aucune séance enregistrée.</span>';
+ $('detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function openEditor(item){
+ closePanels();editId=item?.id||null;newPhoto=item?.photo||'';$('editorTitle').textContent=item?'Modifier l’exercice':'Ajouter un exercice';
+ $('name').value=item?.name||'';$('category').value=item?.category||'Jambes';$('muscles').value=item?.muscles||'';$('photo').value='';
+ $('preview').classList.toggle('hidden',!newPhoto);if(newPhoto)$('preview').src=newPhoto;$('editor').classList.remove('hidden');$('editor').scrollIntoView({behavior:'smooth'});
+}
+$('filters').innerHTML=CATS.map(c=>`<button class="chip ${c==='Tous'?'active':''}" data-cat="${c}">${c}</button>`).join('');
+$('category').innerHTML=CATS.slice(1).map(c=>`<option>${c}</option>`).join('');
+$('filters').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;document.querySelectorAll('#filters .chip').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('gallery').addEventListener('click',e=>{let b=e.target.closest('[data-open]');if(b)showDetail(b.dataset.open)});
+$('search').oninput=render;$('addBtn').onclick=()=>openEditor(null);$('cancel').onclick=closePanels;$('closeDetail').onclick=()=>{$('detail').classList.add('hidden');selected=null};
+$('photo').onchange=e=>{let f=e.target.files?.[0];if(!f)return;if(f.size>7*1024*1024){toast('Photo trop lourde (maximum 7 Mo).');e.target.value='';return}let r=new FileReader();r.onload=()=>{newPhoto=r.result;$('preview').src=newPhoto;$('preview').classList.remove('hidden')};r.readAsDataURL(f)};
+$('saveExercise').onclick=()=>{let name=$('name').value.trim();if(!name){toast('Ajoute un nom à ton exercice.');return}if(editId){let x=items.find(i=>i.id===editId);Object.assign(x,{name,category:$('category').value,muscles:$('muscles').value.trim(),photo:newPhoto})}else items.push({id:crypto.randomUUID(),name,category:$('category').value,muscles:$('muscles').value.trim(),photo:newPhoto,history:[]});persist();closePanels();render();toast('Exercice enregistré !')};
+$('saveWeight').onclick=()=>{if(!selected)return;let a=$('weight1').value,b=$('weight2').value;if(a===''&&b===''){toast('Renseigne au moins un poids.');return}selected.history=selected.history||[];selected.history.push({date:new Date().toLocaleDateString('fr-FR'),a,b});persist();showDetail(selected.id);toast('Performances enregistrées !')};
+$('editBtn').onclick=()=>openEditor(selected);
+$('deleteBtn').onclick=()=>{if(!selected||!confirm('Supprimer cet exercice et son historique ?'))return;items=items.filter(x=>x.id!==selected.id);selected=null;closePanels();persist();render();toast('Exercice supprimé')};
+// Export/import : sauvegarde portable
+const backup=document.createElement('button');backup.className='btn secondary';backup.textContent='Exporter ma sauvegarde';backup.style.cssText='width:100%;margin-top:14px';document.querySelector('main').appendChild(backup);
+backup.onclick=()=>{let blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ma-salle-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)};
+const restore=document.createElement('label');restore.className='btn ghost';restore.style.cssText='display:block;text-align:center;margin-top:8px';restore.textContent='Importer une sauvegarde';restore.innerHTML='Importer une sauvegarde <input type="file" accept=".json,application/json" hidden>';restore.querySelector('input').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data))throw 0;if(confirm('Remplacer la bibliothèque actuelle par cette sauvegarde ?')){items=data;persist();render();toast('Sauvegarde importée')}}catch(_){toast('Fichier de sauvegarde invalide')}};r.readAsText(f)};document.querySelector('main').appendChild(restore);
+try{items=JSON.parse(localStorage.getItem(DB)||'[]')}catch(e){items=[]}render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
