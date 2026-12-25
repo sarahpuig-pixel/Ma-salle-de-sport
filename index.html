@@ -57,7 +57,7 @@ label.field{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
  <div class="muted" id="detailCat"></div>
  <div class="weights">
   <div class="weightbox"><label for="weight1">Sarah · kg</label><input id="weight1" type="number" min="0" step="0.5" placeholder="—"></div>
-  <div class="weightbox"><label for="weight2">Ton copain · kg</label><input id="weight2" type="number" min="0" step="0.5" placeholder="—"></div>
+  <div class="weightbox"><label for="weight2">Julien · kg</label><input id="weight2" type="number" min="0" step="0.5" placeholder="—"></div>
  </div>
  <button class="btn" style="width:100%" id="saveWeight">Enregistrer les poids</button>
  <div style="font-weight:700;font-size:14px;margin-top:18px">Historique des performances</div><div class="history" id="history"></div>
@@ -94,7 +94,7 @@ function showDetail(id){
  $('detailPhoto').classList.toggle('hidden',!selected.photo);if(selected.photo)$('detailPhoto').src=selected.photo;
  $('weight1').value='';$('weight2').value='';
  const h=(selected.history||[]).slice().reverse();
- $('history').innerHTML=h.length?h.map(v=>`<div class="historyrow"><span>${esc(v.date)}</span><span>Sarah : <b>${esc(v.a||'–')} kg</b></span><span>Copain : <b>${esc(v.b||'–')} kg</b></span></div>`).join(''):'<span class="muted">Aucune séance enregistrée.</span>';
+ $('history').innerHTML=h.length?h.map(v=>`<div class="historyrow"><span>${esc(v.date)}</span><span>Sarah : <b>${esc(v.a||'–')} kg</b></span><span>Julien : <b>${esc(v.b||'–')} kg</b></span></div>`).join(''):'<span class="muted">Aucune séance enregistrée.</span>';
  $('detail').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function openEditor(item){
